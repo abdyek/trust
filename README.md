@@ -12,7 +12,7 @@ go get github.com/umono-cms/trust
 
 Two keys are embedded, one per purpose.
 
-The **registry key** signs contracts and embed provider definitions:
+The **registry key** signs contracts:
 
 ```
 untrusted comment: minisign public key FF93F835DAA967E3
@@ -30,12 +30,11 @@ If a key leaks or is lost, its replacement comes with a new version of `trust`, 
 
 ## Signed Files
 
-Every kind of signed file has its own verifier. A verifier uses the key of its kind and requires the trusted comment to be the kind followed by the reference, so a signature of one kind or one reference cannot be served for another. A contract signature does not verify an embed definition.
+Every kind of signed file has its own verifier. A verifier uses the key of its kind and requires the trusted comment to be the kind followed by the reference, so a signature of one kind or one reference cannot be served for another.
 
 | Kind | Verifier | Key | Signed file | Trusted comment |
 | --- | --- | --- | --- | --- |
 | Contract | `trust.Contract()` | registry | `contract.toml` | `contract umono/page@v0.1` |
-| Embed | `trust.Embed()` | registry | the provider definition | `embed umono/youtube@v1.0` |
 | Release | `trust.Release()` | release | `checksums.txt` | `release umono@v0.11.0`, `release cli@v0.6.0` |
 
 ```go
@@ -69,9 +68,9 @@ minisign -V -P RWQGgUIoBpKgXX7FU6J2RYfPLy/XUVkGmiyh72idNzgDklCdteg1Wv8w -m check
 
 ## Testing With Your Own Key
 
-The secret keys are in no repository, so the tests of Umono and the CLI cannot sign with them. `NewContractVerifier`, `NewEmbedVerifier` and `NewReleaseVerifier` take a public key, the second line of a minisign `.pub` file, so a test can verify signatures it makes with a key pair it generates.
+The secret keys are in no repository, so the tests of Umono and the CLI cannot sign with them. `NewContractVerifier` and `NewReleaseVerifier` take a public key, the second line of a minisign `.pub` file, so a test can verify signatures it makes with a key pair it generates.
 
-Only tests call them. Production code always uses `Contract()`, `Embed()` and `Release()`, and a branch is checked for calls of the constructors outside `_test.go` files: there must be none.
+Only tests call them. Production code always uses `Contract()` and `Release()`, and a branch is checked for calls of the constructors outside `_test.go` files: there must be none.
 
 ## License
 

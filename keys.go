@@ -7,7 +7,7 @@ import (
 )
 
 // registryPublicKey is the second line of umono-registry.pub, the minisign
-// public key that signs contracts and embed provider definitions.
+// public key that signs contracts.
 const registryPublicKey = "RWTjZ6naNfiT/6JEdZFEcmm1K2n/xSsuLy9zcIaZ37Rxo2XVh1R3vs1d"
 
 // releasePublicKey is the second line of umono-release.pub, the minisign

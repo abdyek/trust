@@ -91,18 +91,6 @@ var kinds = []struct {
 		},
 	},
 	{
-		name: "embed",
-		ref:  "umono/youtube@v1.0",
-		newVerify: func(t *testing.T, publicKey string) func(file, sig []byte, ref string) error {
-			t.Helper()
-			v, err := NewEmbedVerifier(publicKey)
-			if err != nil {
-				t.Fatalf("NewEmbedVerifier: %v", err)
-			}
-			return v.Verify
-		},
-	},
-	{
 		name: "release",
 		ref:  "umono@v0.11.0",
 		newVerify: func(t *testing.T, publicKey string) func(file, sig []byte, ref string) error {
@@ -121,8 +109,6 @@ func signedFile(kind string) []byte {
 	switch kind {
 	case "contract":
 		return []byte("name = \"umono/page\"\nversion = \"0.1\"\n")
-	case "embed":
-		return []byte("name = \"umono/youtube\"\nversion = \"1.0\"\n")
 	default:
 		return []byte("e3b0c442  umono\n")
 	}
@@ -134,8 +120,6 @@ func otherRefs(kind string) (other, changed string) {
 	switch kind {
 	case "contract":
 		return "umono/blog@v0.1", "umono/page@v0.2"
-	case "embed":
-		return "umono/vimeo@v2.0", "umono/youtube@v1.1"
 	default:
 		return "umono@v0.12.0", "umono@v0.11.1"
 	}
@@ -333,8 +317,6 @@ func TestVerifyWithoutKey(t *testing.T) {
 	}{
 		{"nil contract verifier", (*ContractVerifier)(nil).Verify},
 		{"zero contract verifier", (&ContractVerifier{}).Verify},
-		{"nil embed verifier", (*EmbedVerifier)(nil).Verify},
-		{"zero embed verifier", (&EmbedVerifier{}).Verify},
 		{"nil release verifier", (*ReleaseVerifier)(nil).Verify},
 		{"zero release verifier", (&ReleaseVerifier{}).Verify},
 	}
@@ -358,9 +340,6 @@ func TestVerifyWithoutKey(t *testing.T) {
 func TestNewVerifierRejectsInvalidKey(t *testing.T) {
 	if _, err := NewContractVerifier("!!!"); err == nil {
 		t.Fatal("NewContractVerifier: no error")
-	}
-	if _, err := NewEmbedVerifier("!!!"); err == nil {
-		t.Fatal("NewEmbedVerifier: no error")
 	}
 	if _, err := NewReleaseVerifier("!!!"); err == nil {
 		t.Fatal("NewReleaseVerifier: no error")
