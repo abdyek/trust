@@ -18,12 +18,6 @@ func crossKindVerifier(t *testing.T, kind, publicKey string) func(file, sig []by
 			t.Fatalf("NewContractVerifier: %v", err)
 		}
 		return v.Verify
-	case "embed":
-		v, err := NewEmbedVerifier(publicKey)
-		if err != nil {
-			t.Fatalf("NewEmbedVerifier: %v", err)
-		}
-		return v.Verify
 	case "release":
 		v, err := NewReleaseVerifier(publicKey)
 		if err != nil {
@@ -52,25 +46,18 @@ func TestVerifyRejectsAnotherKind(t *testing.T) {
 		checkers []string
 	}{
 		{
-			name:     "contract signature checked by embed and release",
+			name:     "contract signature checked by release",
 			trusted:  "contract umono/page@v0.1",
 			ref:      "umono/page@v0.1",
 			file:     []byte("name = \"umono/page\"\nversion = \"0.1\"\n"),
-			checkers: []string{"embed", "release"},
+			checkers: []string{"release"},
 		},
 		{
-			name:     "embed signature checked by contract and release",
-			trusted:  "embed umono/youtube@v1.0",
-			ref:      "umono/youtube@v1.0",
-			file:     []byte("name = \"umono/youtube\"\nversion = \"1.0\"\n"),
-			checkers: []string{"contract", "release"},
-		},
-		{
-			name:     "release signature checked by contract and embed",
+			name:     "release signature checked by contract",
 			trusted:  "release cli@v0.6.0",
 			ref:      "cli@v0.6.0",
 			file:     []byte("e3b0c442  cli\n"),
-			checkers: []string{"contract", "embed"},
+			checkers: []string{"contract"},
 		},
 	}
 
@@ -185,14 +172,6 @@ func TestEmbeddedVerifiersRejectTestKey(t *testing.T) {
 			trusted:    "contract umono/page@v0.1",
 			ref:        "umono/page@v0.1",
 			file:       []byte("name = \"umono/page\"\nversion = \"0.1\"\n"),
-		},
-		{
-			name:       "embed",
-			verify:     Embed().Verify,
-			embeddedID: registry.id,
-			trusted:    "embed umono/youtube@v1.0",
-			ref:        "umono/youtube@v1.0",
-			file:       []byte("name = \"umono/youtube\"\nversion = \"1.0\"\n"),
 		},
 		{
 			name:       "release",

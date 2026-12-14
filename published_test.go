@@ -82,15 +82,6 @@ func TestPublishedContractSignatures(t *testing.T) {
 			want:   "trusted comment must be",
 		},
 		{
-			name:   "page signature checked by the embed verifier",
-			kind:   "embed",
-			verify: Embed().Verify,
-			file:   page,
-			sig:    pageSig,
-			ref:    "umono/page@v0.1",
-			want:   "trusted comment must be",
-		},
-		{
 			name:   "page signature checked by the release verifier",
 			kind:   "release",
 			verify: Release().Verify,
