@@ -15,7 +15,7 @@ import (
 var ErrSignature = errors.New("signature")
 
 // verifier verifies minisign signatures over files of one kind. The kind is
-// the first word of the trusted comment: "contract", "embed" or "release".
+// the first word of the trusted comment: "contract" or "release".
 type verifier struct {
 	kind string
 	key  publicKey

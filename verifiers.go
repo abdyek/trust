@@ -55,58 +55,6 @@ func (c *ContractVerifier) Verify(contract, sig []byte, ref string) error {
 	return v.verify(contract, sig, ref)
 }
 
-// EmbedVerifier verifies embed provider definition signatures. The kind of
-// its errors is "embed".
-type EmbedVerifier struct {
-	key publicKey
-}
-
-// Embed returns the verifier that checks embed provider definition
-// signatures against the embedded registry key. Production code uses it.
-//
-// Embed panics if the embedded public key does not parse; a test guards that
-// the embedded keys stay valid.
-//
-// Verify does not touch the network, the file system or the clock. The caller
-// downloads the signature and limits how much of the response it reads.
-func Embed() *EmbedVerifier {
-	key, err := parsePublicKey(registryPublicKey)
-	if err != nil {
-		panic(fmt.Sprintf("trust: embed: %v", err))
-	}
-	return &EmbedVerifier{key: key}
-}
-
-// NewEmbedVerifier returns a verifier that checks embed provider definition
-// signatures against publicKey, the second line of a minisign .pub file.
-//
-// Only tests call NewEmbedVerifier, with a key pair they generate, because the
-// secret keys are in no repository; production code never calls it.
-func NewEmbedVerifier(publicKey string) (*EmbedVerifier, error) {
-	key, err := parsePublicKey(publicKey)
-	if err != nil {
-		return nil, err
-	}
-	return &EmbedVerifier{key: key}, nil
-}
-
-// Verify verifies sig, the bytes of a .minisig file, against definition, the
-// bytes of the signed embed provider definition, and ref, the reference the
-// trusted comment must name, like "umono/youtube@v1.0": the trusted comment
-// must be "embed umono/youtube@v1.0".
-//
-// Verify does not touch the network, the file system or the clock. The caller
-// downloads the signature and limits how much of the response it reads.
-//
-// A nil *EmbedVerifier verifies with a zero public key, which verify rejects.
-func (e *EmbedVerifier) Verify(definition, sig []byte, ref string) error {
-	v := verifier{kind: "embed"}
-	if e != nil {
-		v.key = e.key
-	}
-	return v.verify(definition, sig, ref)
-}
-
 // ReleaseVerifier verifies release checksum signatures. The kind of its
 // errors is "release".
 type ReleaseVerifier struct {
